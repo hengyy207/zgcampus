@@ -1,0 +1,36 @@
+# 本地环境变量与私密配置
+.env
+.env.*
+*.env
+*.env.local
+!.env.example
+
+# Maven 构建产物
+/zgcampus-backend/target/
+*.class
+*.jar
+
+# Node 依赖与前端构建产物
+node_modules/
+/zgcampus-frontend/dist/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 本地上传文件和调试数据
+/uploads/
+/zgcampus-backend/uploads/
+.playwright-mcp/
+.workbuddy/
+/zgcampus-frontend/home-check.png
+*.log
+
+# IDE 配置与系统文件
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini

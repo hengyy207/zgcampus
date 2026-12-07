@@ -1,0 +1,361 @@
+/* =========================================================
+   ZGcampus 全局样式 / 设计系统
+   设计原则：
+   1. Less is more：少边框，多留白与细微背景色差
+   2. 层级分明：标题 > 摘要 > 元数据（字号字重对比度递减）
+   3. 交互反馈：可交互元素均有 hover / active / focus 状态
+   ========================================================= */
+
+/* ---------- 设计令牌（Design Tokens） ---------- */
+:root {
+  /* 主色：科技蓝 */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-active: #1e40af;
+  --color-primary-soft: #eff4ff;      /* 主色浅背景 */
+  --color-primary-border: #c7d9ff;    /* 主色浅描边 */
+
+  /* 文字层级：标题 > 正文 > 元数据 */
+  --color-text-title: #1f2d3d;
+  --color-text-body: #4b5563;
+  --color-text-muted: #98a2b3;
+
+  /* 背景与表面 */
+  --color-bg-page: #f6f8fb;           /* 页面柔和背景 */
+  --color-bg-surface: #ffffff;        /* 白色卡片 */
+  --color-bg-soft: #f2f5f9;           /* 模块浅背景 */
+
+  /* 描边（尽量少用，优先留白/色差） */
+  --color-border: #e7ecf3;
+  --color-border-faint: #f2f5f9;      /* 近乎隐形的分隔线 */
+
+  /* 功能色 */
+  --color-danger: #ef4444;
+  --color-danger-soft: #fef2f2;
+
+  /* 分类点缀色（校园生活=绿 / 二手交易=橙 / 学习交流=蓝） */
+  --color-campus: #16a34a;
+  --color-campus-soft: #e9f9ef;
+  --color-trade: #ea8509;
+  --color-trade-soft: #fff4e5;
+  --color-study: #2563eb;
+  --color-study-soft: #eef4ff;
+
+  /* 圆角 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* 阴影：柔和、分层 */
+  --shadow-xs: 0 1px 2px rgba(31, 45, 61, 0.04);
+  --shadow-sm: 0 2px 8px rgba(31, 45, 61, 0.06);
+  --shadow-md: 0 8px 24px rgba(31, 45, 61, 0.08);
+  --shadow-lg: 0 16px 40px rgba(31, 45, 61, 0.12);
+  --shadow-primary: 0 6px 16px rgba(37, 99, 235, 0.28);
+
+  /* 动效 */
+  --transition-base: 0.25s ease;
+
+  /* 布局 */
+  --container-width: 1040px;
+  --navbar-height: 64px;
+
+  /* ---------- Element Plus 主题覆盖 ---------- */
+  --el-color-primary: #2563eb;
+  --el-color-primary-light-3: #6b93f0;
+  --el-color-primary-light-5: #9dbaf5;
+  --el-color-primary-light-7: #c4d5f9;
+  --el-color-primary-light-8: #d5e0fb;
+  --el-color-primary-light-9: #e8eefd;
+  --el-color-primary-dark-2: #1e50c4;
+  --el-color-danger: #ef4444;
+  --el-color-success: #16a34a;
+  --el-color-warning: #ea8509;
+
+  --el-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  --el-text-color-primary: #1f2d3d;
+  --el-text-color-regular: #4b5563;
+  --el-text-color-secondary: #7a8699;
+  --el-text-color-placeholder: #b0bac6;
+  --el-border-color: #e4e9f0;
+  --el-border-color-light: #edf1f6;
+  --el-border-color-lighter: #f1f4f9;
+  --el-fill-color-light: #f5f8fc;
+  --el-border-radius-base: 10px;
+  --el-border-radius-small: 8px;
+  --el-box-shadow-light: 0 4px 16px rgba(31, 45, 61, 0.08);
+}
+
+/* ---------- 基础重置 ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--el-font-family);
+  background-color: var(--color-bg-page);
+  color: var(--color-text-body);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-text-title);
+  line-height: 1.4;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-base);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* 键盘焦点清晰可见（无障碍）
+   注意两点：
+   1. 排除 input / textarea —— Element Plus 的 el-input / el-textarea
+      内部原生元素默认带 tabindex="0"，若不排除会与组件自身的
+      box-shadow 聚焦边框叠加，出现“双重边框”；
+   2. 不再强制 border-radius: 4px —— outline 会自动跟随元素自身圆角，
+      强制改圆角会让胶囊/大圆角按钮在聚焦瞬间边框与形状错位 */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible:not(input):not(textarea) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* 兜底：Element Plus 内部输入元素永不使用全局焦点环 */
+.el-input__inner:focus-visible,
+.el-textarea__inner:focus-visible {
+  outline: none;
+}
+
+/* 文本选中态 */
+::selection {
+  background: rgba(37, 99, 235, 0.15);
+}
+
+/* 滚动条：细腻圆润 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #cdd6e2;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b0bdcd;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- 布局容器 ---------- */
+.page-container {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+/* ---------- 公共卡片（白色表面） ---------- */
+.app-card {
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs), 0 0 0 1px rgba(31, 45, 61, 0.03);
+  padding: 24px;
+  transition: box-shadow var(--transition-base);
+}
+
+/* ---------- 通用 SVG 图标 ---------- */
+.icon {
+  display: inline-block;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+}
+
+/* 按钮内图标与文字间距 */
+.el-button .icon {
+  margin-right: 6px;
+}
+
+/* ---------- 分类 / 角色徽章（Badge） ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge--campus {
+  color: var(--color-campus);
+  background: var(--color-campus-soft);
+}
+.badge--trade {
+  color: var(--color-trade);
+  background: var(--color-trade-soft);
+}
+.badge--study {
+  color: var(--color-study);
+  background: var(--color-study-soft);
+}
+.badge--default {
+  color: var(--color-text-body);
+  background: var(--color-bg-soft);
+}
+
+.badge--admin {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+.badge--user {
+  color: var(--color-text-body);
+  background: var(--color-bg-soft);
+}
+
+/* ---------- 元数据小项（图标 + 文字） ---------- */
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-item .icon {
+  color: #b6c0cd;
+}
+
+/* =========================================================
+   Element Plus 组件精修
+   ========================================================= */
+
+/* 输入框：圆角 + 现代聚焦环 */
+.el-input__wrapper,
+.el-textarea__inner {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--color-border) inset;
+  transition: box-shadow var(--transition-base);
+}
+.el-input__wrapper:hover,
+.el-textarea__inner:hover {
+  box-shadow: 0 0 0 1px #c9d4e2 inset;
+}
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1.5px var(--color-primary) inset;
+}
+
+/* 按钮：圆角 + 微妙过渡 */
+.el-button {
+  font-weight: 500;
+  transition: all var(--transition-base);
+}
+.el-button--primary {
+  box-shadow: none;
+}
+.el-button--primary:not(.is-link):not(.is-text):not(.is-plain):hover {
+  box-shadow: var(--shadow-primary);
+}
+
+/* 分页器：现代化（点击反馈 / 当前页高亮） */
+.el-pagination {
+  --el-pagination-button-width: 34px;
+  --el-pagination-button-height: 34px;
+  --el-pagination-button-bg-color: transparent;
+  --el-pagination-button-color: var(--color-text-body);
+  --el-pagination-font-size: 14px;
+}
+.el-pagination .el-pager li {
+  border-radius: 10px;
+  font-weight: 500;
+  margin: 0 2px;
+  min-width: 34px;
+  transition: all var(--transition-base);
+}
+.el-pagination .btn-prev,
+.el-pagination .btn-next {
+  border-radius: 10px;
+  transition: all var(--transition-base);
+}
+.el-pagination .btn-prev:hover,
+.el-pagination .btn-next:hover,
+.el-pagination .el-pager li:not(.is-active):hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.el-pagination .el-pager li.is-active {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: var(--shadow-primary);
+}
+.el-pagination .btn-prev:disabled,
+.el-pagination .btn-next:disabled {
+  opacity: 0.4;
+}
+
+/* 标签页 */
+.el-tabs__item {
+  font-weight: 500;
+  color: var(--color-text-body);
+}
+.el-tabs__item.is-active {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.el-tabs__active-bar {
+  background-color: var(--color-primary);
+  height: 3px;
+  border-radius: 3px;
+}
+.el-tabs__nav-wrap::after {
+  background-color: var(--color-border-faint);
+}
+
+/* 表格（后台管理）：去重边框、浅表头 */
+.el-table {
+  --el-table-header-bg-color: #f7f9fc;
+  --el-table-row-hover-bg-color: #f4f7fb;
+  --el-table-border-color: var(--color-border-faint);
+  border-radius: var(--radius-md);
+}
+.el-table th.el-table__cell {
+  font-weight: 600;
+  color: var(--color-text-body);
+}
+
+/* 对话框 */
+.el-dialog,
+.el-message-box {
+  border-radius: 14px;
+}
+
+/* 消息提示圆角 */
+.el-message {
+  border-radius: var(--radius-md);
+}

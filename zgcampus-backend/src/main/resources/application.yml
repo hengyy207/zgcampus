@@ -1,0 +1,108 @@
+# ZGcampus 校园论坛系统后端配置
+server:
+  port: 8080
+
+spring:
+  application:
+    name: zgcampus-backend
+
+  # ============================================================
+  # 外部化配置：把密码、密钥从本文件里挪出去
+  #
+  # .env 不是 Spring Boot 的原生格式，但可以把它当 properties 文件导入：
+  #   optional:file:./.env[.properties]   → 项目根目录（从 zgcampus-backend 启动时命中 ../.env）
+  #   [.properties] 是"扩展名提示"，告诉 Spring 用 properties 解析这个没有后缀的文件
+  #   optional: 表示文件不存在也不报错 —— Docker 容器里没有 .env，
+  #             此时全部走下面的 ${变量:默认值} 兜底，不影响镜像可运行
+  #
+  # 优先级：命令行参数 > 系统环境变量 > .env > 本文件里的默认值
+  # 也就是说，不改任何文件也能跑；要覆盖就在 .env 或环境变量里给同名的键。
+  # ============================================================
+  config:
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
+
+  # 文件上传大小限制（注意：Spring 默认单文件仅 1MB）
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 20MB
+
+  # 数据源配置（账号密码见 .env / 环境变量，不要写死在代码仓库里）
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:zgcampus}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+  # Redis 缓存配置
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:9}
+      password: ${REDIS_PASSWORD:123456}
+      timeout: 5000ms
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  configuration:
+    # 打印 SQL 日志（开发环境开启，上线可改为 false）
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      # 逻辑删除：字段名 deleted，删除标记为 1，未删除为 0
+      # 只对实体里有 deleted 字段的表生效（目前是 post、comment）
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# JWT 配置
+jwt:
+  # 密钥：**生产环境必须通过环境变量 JWT_SECRET 覆盖**，且长度不小于 32 字节（HS256 要求）
+  # 生成方式：openssl rand -base64 48
+  # 下面的默认值仅用于本地开发，写进仓库也不会暴露线上密钥
+  secret: ${JWT_SECRET:zgcampus-dev-only-secret-key-change-in-production-please}
+  # Token 有效期：24 小时（毫秒）
+  expiration: 86400000
+  # 请求头名称
+  header: Authorization
+  # 前缀
+  prefix: "Bearer "
+
+# Knife4j 接口文档
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+# 文件上传配置
+file:
+  # 上传目录（相对项目启动目录，也可写绝对路径，如 D:/zgcampus-uploads）
+  upload-dir: ./uploads
+  # 对外访问前缀，与 WebMvcConfig 中的静态资源映射保持一致
+  access-prefix: /uploads
+
+# 业务自定义配置
+zgcampus:
+  view-count:
+    # 浏览量回写间隔（毫秒）：把 Redis 里攒的浏览量批量写进数据库，默认 5 分钟
+    # 想直接观察回写效果，可以临时改成 10000（10 秒），或调管理员接口手动触发：
+    #   POST /admin/view-count/flush
+    flush-interval: 300000
+  moderation:
+    # 内容治理：待处理举报达到该数量时，帖子自动转入待审核（前台隐藏，等人工判定）
+    # 调成 1 就是"一被举报就下架"，适合演示和压测；默认 5 是防恶意举报的折中值
+    report-threshold: ${REPORT_THRESHOLD:5}
+
+logging:
+  level:
+    com.zgcampus: info
